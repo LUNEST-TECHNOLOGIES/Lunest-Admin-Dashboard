@@ -42,8 +42,11 @@ export default function Login() {
       console.log("Login response received:", response);
 
       // Backend returns {body: {token: "...", user: {...}}, message: "..."}
-      const role = String(response?.body?.user?.userType || '').toUpperCase();
-      if (response.body && response.body.token && response.body.user && !['ADMIN', 'SUPERADMIN'].includes(role)) {
+      // Only block when the server clearly says this is a non-admin role.
+      // (Some login responses omit userType; the API still enforces admin access.)
+      const user = response?.body?.user || {};
+      const role = String(user.userType || user.role || '').toUpperCase();
+      if (response.body && response.body.token && role && !['ADMIN', 'SUPERADMIN', 'SUPER_ADMIN'].includes(role)) {
         // Hosts/guests can log in to the app, but not the admin console.
         setError("This account is not an administrator. Sign in with your admin account.");
         return;
