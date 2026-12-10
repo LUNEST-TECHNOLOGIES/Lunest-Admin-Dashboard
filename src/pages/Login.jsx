@@ -12,6 +12,17 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
+  // Show why the previous session was signed out (e.g. a non-admin account).
+  useEffect(() => {
+    try {
+      const notice = sessionStorage.getItem('loginNotice');
+      if (notice) {
+        setError(notice);
+        sessionStorage.removeItem('loginNotice');
+      }
+    } catch { /* ignore */ }
+  }, []);
+
   // Redirect to dashboard if already logged in
   useEffect(() => {
     const token = localStorage.getItem('authToken');
@@ -31,6 +42,13 @@ export default function Login() {
       console.log("Login response received:", response);
 
       // Backend returns {body: {token: "...", user: {...}}, message: "..."}
+      const role = String(response?.body?.user?.userType || '').toUpperCase();
+      if (response.body && response.body.token && response.body.user && !['ADMIN', 'SUPERADMIN'].includes(role)) {
+        // Hosts/guests can log in to the app, but not the admin console.
+        setError("This account is not an administrator. Sign in with your admin account.");
+        return;
+      }
+
       if (response.body && response.body.token) {
         console.log("✓ Login successful!");
         console.log("Message:", response.message);
