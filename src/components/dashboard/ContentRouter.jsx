@@ -29,6 +29,7 @@ import FinancialTransactionActions from './management/finance/FinancialTransacti
 import SystemHealth from '../../pages/SystemHealth';
 import ModerationCenter from './management/moderation/ModerationCenter';
 import BookingControlBar from './management/bookings/BookingControlBar';
+import AccessSecurityPanel from './management/admin/AccessSecurityPanel';
 // Libraries loaded via CDN in index.html
 const { jsPDF } = window.jspdf || {};
 const autoTable = window.jspdf?.autoTable;
@@ -1005,10 +1006,7 @@ export const SettingsContent = () => (
     {/* Platform Booking Controls */}
     <BookingControlBar />
 
-    <div className="bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
-      <h3 className="text-sm font-bold text-slate-900 mb-1">Access & Security Controls</h3>
-      <p className="text-xs text-slate-500">Configure administrative access, multi-factor authentication, and API rate limits.</p>
-    </div>
+    <AccessSecurityPanel />
   </div>
 );
 
