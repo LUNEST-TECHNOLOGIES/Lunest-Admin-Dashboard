@@ -239,7 +239,7 @@ export const getListings = async(filters = {}) => {
         if (errorStatus === 401) {
             throw new Error('❌ UNAUTHORIZED (401) - Invalid or expired admin token. Log in again with admin credentials');
         } else if (errorStatus === 403) {
-            throw new Error('❌ FORBIDDEN (403) - Your account does not have admin privileges');
+            throw new Error(`❌ FORBIDDEN (403) - ${error?.response?.data?.message || 'Your account does not have admin privileges'}`);
         } else if (errorStatus === 404) {
             throw new Error(`❌ NOT FOUND (404) - Endpoint /admin/listings not available. Verify backend is running at ${apiClient.defaults.baseURL}`);
         } else if (error.code === 'ERR_NETWORK') {

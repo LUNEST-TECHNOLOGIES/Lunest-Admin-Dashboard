@@ -302,7 +302,7 @@ const ListingManagement = () => {
       if (err.response?.status === 401) {
         finalError = '❌ Unauthorized (401) - Invalid admin token. Log in again with admin credentials (admin@lunest.app)';
       } else if (err.response?.status === 403) {
-        finalError = '❌ Forbidden (403) - Your account does not have admin privileges';
+        finalError = `❌ Forbidden (403) - ${err.response?.data?.message || 'Your account does not have admin privileges'}`;
       } else if (err.response?.status === 404) {
         finalError = `❌ Not Found (404) - Backend endpoint /admin/listings unavailable. Verify backend is running at ${apiClient.defaults.baseURL}`;
       } else if (err.message && err.message.includes('No auth token')) {
