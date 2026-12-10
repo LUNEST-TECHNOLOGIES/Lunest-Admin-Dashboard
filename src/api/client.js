@@ -84,6 +84,21 @@ apiClient.interceptors.response.use(
             return Promise.reject(error);
         }
 
+        // Signed in with a non-admin account (e.g. a host): every admin route returns
+        // "Admin access required". Sign out and explain, instead of a page of 403s.
+        const forbiddenMessage = String(errorResponse.data?.message || '');
+        if (errorResponse.status === 403 && /admin access required|super admin access required/i.test(forbiddenMessage) && !/super admin/i.test(forbiddenMessage)) {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('adminUser');
+            try {
+                sessionStorage.setItem('loginNotice', 'This account is not an administrator. Sign in with your admin account.');
+            } catch { /* ignore */ }
+            if (typeof window !== 'undefined' && window.location && !window.location.pathname.startsWith('/login')) {
+                window.location.replace('/login');
+            }
+            return Promise.reject(error);
+        }
+
         // Handle network errors with retry
         if ((error.code === 'ECONNABORTED' || error.code === 'ERR_NETWORK' || error.code === 'ERR_NAME_NOT_RESOLVED' || !error.response) && config) {
             retryCount[key] = (retryCount[key] || 0) + 1;
