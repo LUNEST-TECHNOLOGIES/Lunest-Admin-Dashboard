@@ -342,6 +342,31 @@ const ListingDetailsPopup = ({ listing, onClose, onListingUpdated }) => {
                     </span>
                   </span>
                 </div>
+                {(() => {
+                  const offer = listing?.discountOffer || listing?.rawData?.discountOffer;
+                  const pct = Number(offer?.percentage) || 0;
+                  if (!offer?.enabled || pct <= 0) return null;
+                  const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—');
+                  const end = offer.endDate ? new Date(offer.endDate) : null;
+                  if (end) end.setUTCHours(23, 59, 59, 999);
+                  const start = offer.startDate ? new Date(offer.startDate) : null;
+                  const now = new Date();
+                  const state = end && now > end ? 'Ended' : start && now < start ? 'Scheduled' : 'Active';
+                  const base = Number(listing?.price || listing?.rawData?.price || 0);
+                  const cur = listing?.currency || listing?.rawData?.propertyPrice?.currency || '₦';
+                  return (
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-medium text-black">Promo:</span>
+                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${state === 'Active' ? 'bg-rose-100 text-rose-700' : 'bg-gray-100 text-gray-600'}`}>
+                        {pct}% off · {state}
+                      </span>
+                      {base > 0 && (
+                        <span className="text-xs text-black">{cur}{formatPrice(Math.round(base * (1 - pct / 100)))}</span>
+                      )}
+                      <span className="text-xs text-gray-500">{fmt(offer.startDate)} – {fmt(offer.endDate)}</span>
+                    </div>
+                  );
+                })()}
                 <div className="flex items-center gap-1.5">
                   <span className="font-medium text-black">Caution Fee:</span>
                   <span className="text-xs text-black">
