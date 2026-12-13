@@ -30,6 +30,7 @@ import SystemHealth from '../../pages/SystemHealth';
 import ModerationCenter from './management/moderation/ModerationCenter';
 import BookingControlBar from './management/bookings/BookingControlBar';
 import AccessSecurityPanel from './management/admin/AccessSecurityPanel';
+import AnnouncementsManager from './management/announcements/AnnouncementsManager';
 // Libraries loaded via CDN in index.html
 const { jsPDF } = window.jspdf || {};
 const autoTable = window.jspdf?.autoTable;
@@ -2152,6 +2153,7 @@ export function ContentRouter({ activeMenu, stats }) {
     'Referrals and Reward': <ManagementContent activeSubmenu="Referrals and Reward" />,
     'Coupon Management': <ManagementContent activeSubmenu="Coupon Management" />,
     'Promotions': <PromotionsContent />,
+    'Announcements': <AnnouncementsManager />,
     'Support': <SupportContent />,
     'Support Center': <SupportContent activeSubmenu="Support Center" />,
     'Disputes & Report': <SupportContent activeSubmenu="Disputes & Report" />,

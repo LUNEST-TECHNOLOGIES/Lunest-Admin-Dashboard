@@ -943,3 +943,37 @@ export const getBookingWhitelistedUsers = async () => {
     return response.data;
 };
 
+
+// ============================================
+// IN-APP ANNOUNCEMENTS
+// ============================================
+
+export const getAnnouncements = async (status) => {
+    const response = await apiClient.get('/admin/announcements', { params: status ? { status } : {} });
+    return response.data?.body || [];
+};
+
+export const createAnnouncement = async (data) => {
+    const response = await apiClient.post('/admin/announcements', data);
+    return response.data?.body;
+};
+
+export const updateAnnouncement = async (id, data) => {
+    const response = await apiClient.patch(`/admin/announcements/${id}`, data);
+    return response.data?.body;
+};
+
+export const setAnnouncementStatus = async (id, status) => {
+    const response = await apiClient.post(`/admin/announcements/${id}/status`, { status });
+    return response.data?.body;
+};
+
+export const deleteAnnouncement = async (id) => {
+    const response = await apiClient.delete(`/admin/announcements/${id}`);
+    return response.data;
+};
+
+export const uploadAnnouncementImage = async (dataUrl) => {
+    const response = await apiClient.post('/admin/announcements/upload-image', { dataUrl });
+    return response.data?.body?.url;
+};

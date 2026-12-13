@@ -5,6 +5,7 @@ import {
   ManagementIcon,
   FinanceIcon,
   PromotionsIcon,
+  AnnouncementsIcon,
   SupportIcon,
   SubscriptionIcon,
   SettingsIcon,
@@ -51,6 +52,7 @@ const Sidebar = ({ activeMenu = 'Dashboard', onMenuSelect = () => {}, isMobileOp
       ]
     },
     { label: 'Promotions', iconComponent: PromotionsIcon },
+    { label: 'Announcements', iconComponent: AnnouncementsIcon },
     { 
       label: 'Support', 
       iconComponent: SupportIcon,

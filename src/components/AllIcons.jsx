@@ -77,6 +77,10 @@ export const PromotionsIcon = () => (
   <img src="/assets/icons/sidebar/megaphone-02.svg" alt="Promotions" className="w-full h-full" />
 );
 
+export const AnnouncementsIcon = () => (
+  <img src="/assets/icons/sidebar/announcement.svg" alt="Announcements" className="w-full h-full" />
+);
+
 export const SupportIcon = () => (
   <img src="/assets/icons/sidebar/headset.svg" alt="Support" className="w-full h-full" />
 );
