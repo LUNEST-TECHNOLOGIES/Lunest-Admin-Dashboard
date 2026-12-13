@@ -37,7 +37,9 @@ const CouponManagement = () => {
     activeCoupons: 0,
     usedCoupons: 0,
     expiredCoupons: 0,
-    totalDiscountUsed: 0
+    totalDiscountUsed: 0,
+    totalCouponDiscountUsed: 0,
+    totalPromotionDiscountUsed: 0
   });
   const [coupons, setCoupons] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, pages: 1, total: 0 });
@@ -516,8 +518,11 @@ const CouponManagement = () => {
               <MdOutlineConfirmationNumber className="w-5 h-5 text-amber-600" />
             </div>
             <div>
-              <p className="text-sm text-slate-500">Total Discount Value Redeemed</p>
+              <p className="text-sm text-slate-500">Total Guest Discounts Granted</p>
               <p className="text-2xl font-bold text-slate-900">₦{stats.totalDiscountUsed.toLocaleString()}</p>
+              <p className="mt-2 text-xs text-slate-500">
+                Coupon codes: ₦{Number(stats.totalCouponDiscountUsed || 0).toLocaleString()} · Property promotions: ₦{Number(stats.totalPromotionDiscountUsed || 0).toLocaleString()}
+              </p>
             </div>
           </div>
         </div>
