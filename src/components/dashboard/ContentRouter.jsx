@@ -31,6 +31,8 @@ import ModerationCenter from './management/moderation/ModerationCenter';
 import BookingControlBar from './management/bookings/BookingControlBar';
 import AccessSecurityPanel from './management/admin/AccessSecurityPanel';
 import AnnouncementsManager from './management/announcements/AnnouncementsManager';
+import WebsiteAnalytics from './WebsiteAnalytics';
+import AppEvents from './AppEvents';
 // Libraries loaded via CDN in index.html
 const { jsPDF } = window.jspdf || {};
 const autoTable = window.jspdf?.autoTable;
@@ -2154,6 +2156,8 @@ export function ContentRouter({ activeMenu, stats }) {
     'Coupon Management': <ManagementContent activeSubmenu="Coupon Management" />,
     'Promotions': <PromotionsContent />,
     'Announcements': <AnnouncementsManager />,
+    'Website Statistics': <WebsiteAnalytics />,
+    'App Events': <AppEvents />,
     'Support': <SupportContent />,
     'Support Center': <SupportContent activeSubmenu="Support Center" />,
     'Disputes & Report': <SupportContent activeSubmenu="Disputes & Report" />,

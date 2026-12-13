@@ -6,6 +6,8 @@ import {
   FinanceIcon,
   PromotionsIcon,
   AnnouncementsIcon,
+  WebsiteStatsIcon,
+  AppEventsIcon,
   SupportIcon,
   SubscriptionIcon,
   SettingsIcon,
@@ -65,6 +67,8 @@ const Sidebar = ({ activeMenu = 'Dashboard', onMenuSelect = () => {}, isMobileOp
     { label: 'Settings & Controls', iconComponent: SettingsIcon },
     { label: 'Content Moderation', iconComponent: ModerationIcon },
     { label: 'Messages Oversight', iconComponent: MessagesIcon },
+    { label: 'Website Statistics', iconComponent: WebsiteStatsIcon },
+    { label: 'App Events', iconComponent: AppEventsIcon },
     { label: 'Audit Logs', iconComponent: AuditIcon },
     { label: 'System Health', iconComponent: ProfileIcon, superAdminOnly: true },
   ]

@@ -390,10 +390,10 @@ export default function AnnouncementsManager() {
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ${STATUS_STYLE[a.status]}`}>{a.status}</span>
                 </div>
                 <p className="mt-1 line-clamp-2 text-xs text-slate-500">{a.body}</p>
-                <div className="mt-2 space-y-0.5 text-[11px] text-slate-500">
+                <div className="mt-2 min-w-0 space-y-0.5 break-words text-[11px] text-slate-500">
                   <div>{a.audience === 'ALL' ? 'Everyone' : a.audience === 'GUEST' ? 'Guests' : 'Hosts'} · {a.platforms.map((p) => (p === 'ios' ? 'iOS' : p === 'android' ? 'Android' : 'Web')).join(', ')}</div>
                   <div>{a.frequency === 'ONCE' ? 'Once per person' : 'Every app open'}{a.startsAt ? ` · from ${fmt(a.startsAt)}` : ''}{a.endsAt ? ` · until ${fmt(a.endsAt)}` : ''}</div>
-                  <div>Updated {fmt(a.updatedAt)}{a.updatedBy ? ` by ${a.updatedBy}` : ''}</div>
+                  <div className="truncate" title={a.updatedBy || ''}>Updated {fmt(a.updatedAt)}{a.updatedBy && !String(a.updatedBy).startsWith('det:') ? ` by ${a.updatedBy}` : ''}</div>
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2 pt-3">
                   <button onClick={() => setEditing(a)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"><Pencil className="h-3.5 w-3.5" />Edit</button>

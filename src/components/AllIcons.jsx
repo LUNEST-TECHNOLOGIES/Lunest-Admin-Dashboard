@@ -81,6 +81,14 @@ export const AnnouncementsIcon = () => (
   <img src="/assets/icons/sidebar/announcement.svg" alt="Announcements" className="w-full h-full" />
 );
 
+export const WebsiteStatsIcon = () => (
+  <img src="/assets/icons/sidebar/website-stats.svg" alt="Website statistics" className="w-full h-full" />
+);
+
+export const AppEventsIcon = () => (
+  <img src="/assets/icons/sidebar/app-events.svg" alt="App events" className="w-full h-full" />
+);
+
 export const SupportIcon = () => (
   <img src="/assets/icons/sidebar/headset.svg" alt="Support" className="w-full h-full" />
 );

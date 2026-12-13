@@ -401,7 +401,7 @@ const UsersManagement = () => {
   return (
     <div className="p-4 sm:p-6 bg-slate-50 min-h-screen font-inter relative">
       {/* 5 User Management Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 mb-6">
         <StatsCard
           icon={<Users className="w-5 h-5 text-indigo-600" />}
           label="Total Users"
@@ -470,7 +470,8 @@ const UsersManagement = () => {
       </div>
 
       {/* Header - Tabs */}
-      <div className="p-1.5 bg-white rounded-xl shadow-sm border border-slate-100 inline-flex flex-wrap gap-2 mb-6 transition-all">
+      <div className="mb-6 max-w-full overflow-x-auto scrollbar-hide">
+      <div className="p-1.5 bg-white rounded-xl shadow-sm border border-slate-100 inline-flex flex-nowrap gap-2 transition-all">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -495,29 +496,42 @@ const UsersManagement = () => {
           </button>
         ))}
       </div>
+      </div>
 
       {/* Main Content Container - Removed overflow-hidden to prevent clipping dropdowns */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-100 flex flex-col relative">
         {/* Search and Filter Bar */}
-        <div className="p-6 border-b border-slate-100 flex flex-col xl:flex-row gap-4 justify-between items-stretch xl:items-center">
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={deletionOnly} onChange={e => { setDeletionOnly(e.target.checked); setCurrentPage(1); }} />Deletion requests</label>
-          {/* Search Input */}
-          <div className="relative w-full xl:max-w-md">
-            <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setCurrentPage(1);
-              }}
-              placeholder="Search user name, email, or ID…"
-              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-inter placeholder-slate-400"
-            />
+        <div className="p-4 sm:p-6 border-b border-slate-100 space-y-3">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+            {/* Search Input */}
+            <div className="relative min-w-0 flex-1">
+              <MdSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Search user name, email, or ID…"
+                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-inter placeholder-slate-400"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 md:justify-end">
+              <label className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer"><input type="checkbox" checked={deletionOnly} onChange={e => { setDeletionOnly(e.target.checked); setCurrentPage(1); }} />Deletion requests</label>
+              {/* Total Earnings Summary Card */}
+            <div className="whitespace-nowrap px-4 py-2 bg-emerald-50 border border-emerald-100 rounded-lg flex items-center gap-2 shadow-sm">
+              <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Total Earnings:</span>
+              <span className="text-sm font-black text-emerald-600 tabular-nums">
+                {formatCurrency(totalFilteredEarnings)}
+              </span>
+            </div>
+            </div>
           </div>
 
-          {/* Interactive Filters Dropdowns & Date Filters & Total Summary */}
-          <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto">
+          {/* Filters */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {/* Status Filter */}
             <select
               value={statusFilter}
@@ -525,13 +539,12 @@ const UsersManagement = () => {
                 setStatusFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-750 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-sm"
+              className="w-full min-w-0 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-750 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-sm"
             >
               <option value="All">All Statuses</option>
               <option value="Active">Active</option>
               <option value="Banned">Banned</option>
             </select>
-
             {/* Subscription Filter */}
             <select
               value={subscriptionFilter}
@@ -539,14 +552,13 @@ const UsersManagement = () => {
                 setSubscriptionFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-750 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-sm"
+              className="w-full min-w-0 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-750 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-sm"
             >
               <option value="All">All Subscriptions</option>
               <option value="Free">Free</option>
               <option value="Basic">Basic</option>
               <option value="Premium">Premium</option>
             </select>
-
             {/* KYC Status Filter */}
             <select
               value={kycFilter}
@@ -554,7 +566,7 @@ const UsersManagement = () => {
                 setKycFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-750 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-sm"
+              className="w-full min-w-0 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-750 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-sm"
             >
               <option value="All">All KYC Statuses</option>
               <option value="NONE">KYC: None</option>
@@ -562,7 +574,6 @@ const UsersManagement = () => {
               <option value="VERIFIED">KYC: Verified</option>
               <option value="REJECTED">KYC: Rejected</option>
             </select>
-
             {/* Host Application Filter */}
             <select
               value={hostAppFilter}
@@ -570,7 +581,7 @@ const UsersManagement = () => {
                 setHostAppFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-750 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-sm"
+              className="w-full min-w-0 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-750 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer shadow-sm"
             >
               <option value="All">All Host Applications</option>
               <option value="NONE">Host App: None</option>
@@ -578,9 +589,10 @@ const UsersManagement = () => {
               <option value="APPROVED">Host App: Approved</option>
               <option value="REJECTED">Host App: Rejected</option>
             </select>
+          </div>
 
             {/* Date Filters */}
-            <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 shadow-sm">
+            <div className="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 shadow-sm">
               <span className="text-[10px] font-bold text-slate-500 uppercase">From</span>
               <input
                 type="date"
@@ -589,7 +601,7 @@ const UsersManagement = () => {
                   setStartDate(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="bg-transparent text-xs font-semibold text-slate-750 outline-none border-none cursor-pointer"
+                className="min-w-0 flex-1 sm:flex-none bg-transparent text-xs font-semibold text-slate-750 outline-none border-none cursor-pointer"
               />
               <span className="text-[10px] font-bold text-slate-500 uppercase">To</span>
               <input
@@ -599,7 +611,7 @@ const UsersManagement = () => {
                   setEndDate(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="bg-transparent text-xs font-semibold text-slate-750 outline-none border-none cursor-pointer"
+                className="min-w-0 flex-1 sm:flex-none bg-transparent text-xs font-semibold text-slate-750 outline-none border-none cursor-pointer"
               />
               {(startDate || endDate) && (
                 <button
@@ -615,14 +627,6 @@ const UsersManagement = () => {
               )}
             </div>
 
-            {/* Total Earnings Summary Card */}
-            <div className="px-4 py-2 bg-emerald-50 border border-emerald-100 rounded-lg flex items-center gap-2 shadow-sm">
-              <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Total Earnings:</span>
-              <span className="text-sm font-black text-emerald-600 tabular-nums">
-                {formatCurrency(totalFilteredEarnings)}
-              </span>
-            </div>
-          </div>
         </div>
 
         {/* Table Content with Horizontal Scroll */}
