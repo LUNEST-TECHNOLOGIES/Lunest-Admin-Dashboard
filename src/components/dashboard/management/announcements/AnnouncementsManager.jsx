@@ -16,6 +16,7 @@ const NAVY = '#010135';
 const BG_SWATCHES = ['#E0E9FF', '#010135', '#FFFFFF', '#F4F1EA', '#E8A93A', '#0E7C66', '#FDE2E4', '#1B1C4B'];
 const ROUTES = [
   { label: 'No button link', value: '' },
+  { label: 'Home (listings)', value: '/' },
   { label: 'Invite & earn (referrals)', value: '/referrals' },
   { label: 'Wallet', value: '/wallet' },
   { label: 'My coupons', value: '/coupons' },
