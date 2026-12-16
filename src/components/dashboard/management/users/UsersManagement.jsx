@@ -11,11 +11,13 @@ import ViewHostApplicationModal from './ViewHostApplicationModal';
 import DeactivateUserModal from './DeactivateUserModal';
 import ViewUserModal from './ViewUserModal';
 import RestrictBookingModal from './RestrictBookingModal';
+import DeletionRequestsModal from './DeletionRequestsModal';
 import { getUsers, banUser, unbanUser, approveHostApplication, rejectHostApplication, revokeHostAccess, sendKycReminder, toggleUserBooking, toggleUserWhitelist } from '../../../../services/adminService';
 
 const UsersManagement = () => {
   const [activeTab, setActiveTab] = useState('all');
   const [deletionOnly, setDeletionOnly] = useState(false);
+  const [deletionReview, setDeletionReview] = useState(null); // null | { focusUserId }
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(20);
@@ -520,6 +522,7 @@ const UsersManagement = () => {
 
             <div className="flex flex-wrap items-center gap-3 md:justify-end">
               <label className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer"><input type="checkbox" checked={deletionOnly} onChange={e => { setDeletionOnly(e.target.checked); setCurrentPage(1); }} />Deletion requests</label>
+              <button type="button" onClick={() => setDeletionReview({ focusUserId: null })} className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100">Review deletions{users.filter(u => u.deletionRequestedAt).length > 0 ? ` (${users.filter(u => u.deletionRequestedAt).length})` : ''}</button>
               {/* Total Earnings Summary Card */}
             <div className="whitespace-nowrap px-4 py-2 bg-emerald-50 border border-emerald-100 rounded-lg flex items-center gap-2 shadow-sm">
               <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Total Earnings:</span>
@@ -738,7 +741,7 @@ const UsersManagement = () => {
                     <div className="flex items-center gap-2">
                       <div className="text-slate-900 text-sm font-bold truncate">
                         {user.name}
-                        {user.deletionRequestedAt && <span className="block text-xs text-rose-700">Account deletion requested · {new Date(user.deletionRequestedAt).toLocaleDateString()}</span>}
+                        {user.deletionRequestedAt && <button type="button" onClick={(e) => { e.stopPropagation(); setDeletionReview({ focusUserId: user.id }); }} className="block text-left text-xs font-semibold text-rose-700 underline-offset-2 hover:underline">Deletion requested · {new Date(user.deletionRequestedAt).toLocaleDateString()} · Review</button>}
                       </div>
                       {user.hostApplicationStatus === 'PENDING' && (
                         <span className="px-1.5 py-0.5 bg-amber-50 text-amber-600 text-[10px] font-bold rounded-full border border-amber-100">
@@ -1192,6 +1195,13 @@ const UsersManagement = () => {
           onSuccess={fetchUsers}
         />
       )}
+
+      <DeletionRequestsModal
+        isOpen={!!deletionReview}
+        focusUserId={deletionReview?.focusUserId}
+        onClose={() => setDeletionReview(null)}
+        onChanged={fetchUsers}
+      />
 
       {/* View User Modal */}
       {selectedUser && (

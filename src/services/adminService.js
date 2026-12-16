@@ -89,6 +89,27 @@ export const getUsers = async(filters = {}) => {
     return response.data;
 };
 
+// Account deletion requests (7-day cancel window, then approve within 30 days)
+export const getDeletionRequests = async() => {
+    const response = await apiClient.get('/admin/deletion-requests');
+    return response.data;
+};
+
+export const getDeletionAudit = async(userId) => {
+    const response = await apiClient.get('/admin/users/' + userId + '/deletion/audit');
+    return response.data;
+};
+
+export const approveDeletion = async(userId) => {
+    const response = await apiClient.post('/admin/users/' + userId + '/deletion/approve');
+    return response.data;
+};
+
+export const rejectDeletion = async(userId, reason) => {
+    const response = await apiClient.post('/admin/users/' + userId + '/deletion/reject', { reason });
+    return response.data;
+};
+
 export const getUserById = async(userId) => {
     const response = await apiClient.get('/users/' + userId);
     return response.data;
