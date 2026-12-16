@@ -559,6 +559,12 @@ export const markAllNotificationsRead = async() => {
 // AUDIT LOGS
 // ============================================
 
+// Live audit feed: admin actions, sign-ins, user activity, account deletion, platform events, errors
+export const getAuditFeed = async(filters = {}) => {
+    const response = await apiClient.post('/admin/audit-feed', filters);
+    return response.data?.body || { logs: [], pagination: { page: 1, limit: 25, total: 0, pages: 1 } };
+};
+
 export const getAuditLogs = async(filters = {}) => {
     try {
         const response = await apiClient.post('/admin/notifications', {

@@ -18,6 +18,7 @@ import {
   exportAdminTransactions,
   getAdminTransactionSummary,
   getAuditLogs, 
+  getAuditFeed,
   markNotificationRead,
   manualVerifyTransaction,
   getActivitySummary,
@@ -1032,61 +1033,78 @@ export const AuditLogsContent = () => {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [isExportOpen, setIsExportOpen] = useState(false);
-  const [pagination, setPagination] = useState({ page: 1, limit: 20, total: 0, pages: 1 });
+  const [pagination, setPagination] = useState({ page: 1, limit: 25, total: 0, pages: 1 });
+  const [live, setLive] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [freshIds, setFreshIds] = useState(new Set());
+  const [loadError, setLoadError] = useState('');
+  const seenIds = React.useRef(new Set());
 
-  useEffect(() => {
-    fetchAuditLogs();
-    const interval = setInterval(fetchAuditLogs, 30000); // 30s refresh
-    return () => clearInterval(interval);
-  }, [filter, searchTerm, startDate, endDate, pagination.page]);
+  // Live only makes sense on the newest page with no end date.
+  const canLive = pagination.page === 1 && !endDate;
 
-  const fetchAuditLogs = async () => {
+  const fetchAuditLogs = React.useCallback(async (background = false) => {
     try {
-      setLoading(true);
-      const response = await getAuditLogs({ 
-        limit: pagination.limit, 
-        page: pagination.page, 
-        type: filter !== 'all' ? filter : undefined, 
-        search: searchTerm,
-        startDate,
-        endDate
+      if (!background) setLoading(true);
+      const data = await getAuditFeed({
+        limit: pagination.limit,
+        page: pagination.page,
+        category: filter !== 'all' ? filter : undefined,
+        search: searchTerm.trim() || undefined,
+        startDate: startDate || undefined,
+        endDate: endDate || undefined,
       });
-      
-      const responseData = response.body || response;
-      setLogs(responseData.logs || (Array.isArray(responseData) ? responseData : []));
-      
-      // Update pagination state from backend response
-      const paginationData = responseData.pagination || response.pagination;
-      if (paginationData) {
-        setPagination({
-          page: paginationData.page || pagination.page,
-          limit: paginationData.limit || pagination.limit,
-          total: paginationData.total || 0,
-          pages: paginationData.pages || 1
-        });
+      const rows = data.logs || [];
+      if (background && seenIds.current.size) {
+        const fresh = rows.filter(r => !seenIds.current.has(r.id)).map(r => r.id);
+        if (fresh.length) {
+          setFreshIds(new Set(fresh));
+          setTimeout(() => setFreshIds(new Set()), 4000);
+        }
       }
+      seenIds.current = new Set(rows.map(r => r.id));
+      setLogs(rows);
+      if (data.pagination) setPagination(prev => ({ ...prev, total: data.pagination.total || 0, pages: data.pagination.pages || 1 }));
+      setLastUpdated(new Date());
+      setLoadError('');
     } catch (error) {
-      console.error('Failed to fetch audit logs:', error);
+      setLoadError(error?.response?.data?.message || 'Could not load audit logs.');
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
-  };
+  }, [filter, searchTerm, startDate, endDate, pagination.page, pagination.limit]);
+
+  // Load when filters change (search waits for typing to pause).
+  useEffect(() => {
+    const t = setTimeout(() => fetchAuditLogs(false), searchTerm ? 350 : 0);
+    return () => clearTimeout(t);
+  }, [fetchAuditLogs]);
+
+  // Real time: refresh every 5 s while live and the tab is visible.
+  useEffect(() => {
+    if (!live || !canLive) return;
+    const tick = () => { if (document.visibilityState === 'visible') fetchAuditLogs(true); };
+    const interval = setInterval(tick, 5000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(interval); document.removeEventListener('visibilitychange', tick); };
+  }, [live, canLive, fetchAuditLogs]);
 
   const fetchAllMatchingLogsForExport = async () => {
     try {
       setLoading(true);
-      const limit = pagination.total || 5000;
-      const response = await getAuditLogs({
-        limit,
-        page: 1,
-        type: filter !== 'all' ? filter : undefined,
-        search: searchTerm,
-        startDate,
-        endDate
-      });
-      const responseData = response.body || response;
-      const logsArray = responseData.logs || (Array.isArray(responseData) ? responseData : responseData.body || []);
-      return Array.isArray(logsArray) ? logsArray : [];
+      const all = [];
+      for (let page = 1; page <= 25; page++) {
+        const data = await getAuditFeed({
+          limit: 200, page,
+          category: filter !== 'all' ? filter : undefined,
+          search: searchTerm.trim() || undefined,
+          startDate: startDate || undefined,
+          endDate: endDate || undefined,
+        });
+        all.push(...(data.logs || []));
+        if (page >= (data.pagination?.pages || 1)) break;
+      }
+      return all;
     } catch (e) {
       console.error('Failed to fetch logs for export:', e);
       return [];
@@ -1102,12 +1120,11 @@ export const AuditLogsContent = () => {
     }
   }, [filter, searchTerm, startDate, endDate]);
 
-  const filteredLogs = logs; // Filtering is handled server-side now for pagination accuracy
-
-  const categories = ['all', 'User Management', 'Listings', 'Bookings', 'Finance', 'Verification', 'Disputes', 'Content Moderation', 'System / AI Agent'];
+  const categories = ['all', 'Admin actions', 'Sign-ins', 'User activity', 'Account deletion', 'Errors', 'User Management', 'Listings', 'Bookings', 'Finance', 'Verification', 'Disputes', 'Content Moderation', 'System / AI Agent'];
 
   const getPriorityBadge = (priority) => {
     const colors = {
+      critical: 'bg-red-600 text-white border-red-600',
       high: 'bg-red-100 text-red-700 border-red-200',
       medium: 'bg-orange-100 text-orange-700 border-orange-200',
       low: 'bg-green-100 text-green-700 border-green-200'
@@ -1116,26 +1133,19 @@ export const AuditLogsContent = () => {
   };
 
   const getStatusBadge = (status) => {
-    return status === 'pending' 
-      ? 'bg-yellow-100 text-yellow-700 border-yellow-200'
-      : 'bg-slate-100 text-slate-600 border-slate-200';
+    if (status === 'failed') return 'bg-red-50 text-red-700 border-red-200';
+    if (status === 'pending') return 'bg-yellow-100 text-yellow-700 border-yellow-200';
+    if (status === 'success') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    return 'bg-slate-100 text-slate-600 border-slate-200';
   };
 
-  const getTypeIcon = (type) => {
+  const getTypeIcon = (log) => {
     const icons = {
-      'USER_REGISTERED': '👤',
-      'HOST_APPLICATION': '🏠',
-      'NEW_LISTING': '📍',
-      'NEW_BOOKING': '📅',
-      'BOOKING_CANCELLED': '❌',
-      'KYC_SUBMITTED': '📋',
-      'PAYOUT_REQUEST': '💰',
-      'DISPUTE_OPENED': '⚠️',
-      'LISTING_REPORTED': '🚩',
-      'USER_REPORTED': '🚨',
-      'WITHDRAWAL_REQUEST': '💳'
+      'Admin actions': '🛡️', 'Sign-ins': '🔑', 'User activity': '👆', 'Account deletion': '🗑️', 'Errors': '⛔',
+      'User Management': '👤', 'Listings': '📍', 'Bookings': '📅', 'Finance': '💰', 'Verification': '📋',
+      'Disputes': '⚠️', 'Content Moderation': '🚩', 'System / AI Agent': '🤖',
     };
-    return icons[type] || '📝';
+    return icons[log.category] || '📝';
   };
 
   const formatTimestamp = (dateString) => {
@@ -1146,7 +1156,8 @@ export const AuditLogsContent = () => {
       day: 'numeric',
       year: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      second: '2-digit'
     });
   };
 
@@ -1157,7 +1168,18 @@ export const AuditLogsContent = () => {
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold text-slate-900 font-aeonik">System Audit Logs</h2>
-            <p className="text-sm text-slate-500 font-aeonik">Track and monitor all system activities and administrative actions.</p>
+            <p className="text-sm text-slate-500 font-aeonik">Every admin action, sign-in, user change, account deletion step, platform event and error, as it happens.</p>
+            <button
+              type="button"
+              onClick={() => setLive(v => !v)}
+              className={`mt-2 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${live && canLive ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-slate-50 text-slate-500'}`}
+              title={canLive ? 'Click to pause or resume live updates' : 'Live updates run on the first page with no end date'}
+            >
+              <span className={`h-2 w-2 rounded-full ${live && canLive ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
+              {live && canLive ? 'Live' : 'Paused'}
+              {lastUpdated && <span className="font-normal text-slate-500">· updated {lastUpdated.toLocaleTimeString()}</span>}
+            </button>
+            {loadError && <p className="mt-2 text-xs text-red-600">{loadError}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
@@ -1248,13 +1270,13 @@ export const AuditLogsContent = () => {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {logs.map((log, index) => (
-                    <tr key={log.id || index} className="hover:bg-slate-50 transition-colors">
+                    <tr key={log.id || index} className={`transition-colors ${freshIds.has(log.id) ? 'bg-emerald-50' : 'hover:bg-slate-50'}`}>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="text-xl">{getTypeIcon(log.type)}</span>
+                        <span className="text-xl">{getTypeIcon(log)}</span>
                       </td>
                       <td className="px-6 py-4">
                         <div className="text-sm font-medium text-slate-900">{log.action}</div>
-                        <div className="text-xs text-slate-500 mt-1 max-w-xs truncate">{log.description}</div>
+                        <div className="text-xs text-slate-500 mt-1 max-w-xs truncate" title={log.description}>{log.description}</div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm font-medium text-slate-900">{log.user}</div>
@@ -1277,13 +1299,14 @@ export const AuditLogsContent = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
                         {formatTimestamp(log.timestamp)}
+                        {log.ip && <div className="text-xs text-slate-400">{log.ip}</div>}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right">
-                        {log.status === 'pending' && (
+                        {log.status === 'pending' && log.source === 'notification' && (
                           <button
                             onClick={async () => {
                               try {
-                                await markNotificationRead(log.id);
+                                await markNotificationRead(String(log.id).replace(/^ntf_/, ''));
                                 fetchAuditLogs();
                               } catch (e) {
                                 console.error('Failed to mark as read:', e);
@@ -1387,7 +1410,7 @@ export const AuditLogsContent = () => {
                           return;
                         }
                         const exportData = exportLogs.map(log => ({
-                            Type: log.type || '',
+                            Type: log.source || '',
                             Action: log.action || '',
                             User: log.user || '',
                             Email: log.userEmail || '',
@@ -1428,7 +1451,7 @@ export const AuditLogsContent = () => {
                         doc.text(`Audit Logs - ${new Date().toLocaleDateString()}`, 14, 15);
                         
                         const tableData = exportLogs.map(log => [
-                            log.type || '',
+                            log.source || '',
                             log.action || '',
                             log.user || '',
                             log.category || '',
@@ -1475,7 +1498,7 @@ export const AuditLogsContent = () => {
                           return;
                         }
                         const exportData = exportLogs.map(log => ({
-                            Type: log.type || '',
+                            Type: log.source || '',
                             Action: log.action || '',
                             User: log.user || '',
                             Email: log.userEmail || '',
